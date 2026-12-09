@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6ec">
+  <title>CodeLearn | Accessible learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+  <script defer src="/static/gemini-live.js"></script>
+  <script defer src="/static/face.js"></script>
+  <script defer src="/static/face-login.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="auth-view" role="main" class="auth-view" hidden>
+    <form id="auth-form" class="auth-card">
+      <div class="brand-mark" aria-hidden="true">C</div>
+      <p class="eyebrow">ACCESSIBLE LEARNING</p>
+      <h1 id="auth-title">Welcome to CodeLearn</h1>
+      <p id="auth-description" class="muted">Just look at the camera. You do not need to touch anything.</p>
+      <div id="auth-error" class="notice notice-error" role="alert" aria-live="assertive" hidden></div>
+      <section id="face-login" class="face-login" aria-labelledby="face-login-heading">
+        <h2 id="face-login-heading" class="sr-only">Face sign-in</h2>
+        <div class="face-preview" aria-hidden="true"><video id="face-login-video" muted playsinline></video></div>
+        <p id="face-login-status" class="face-status" role="status" aria-live="assertive">Starting face sign-in.</p>
+        <p id="face-login-heard" class="muted face-heard" aria-live="off"></p>
+        <div id="face-login-choices" class="face-choices" hidden>
+          <button id="face-create" class="button button-primary" type="button">Yes, create an account with my face</button>
+          <button id="face-retry" class="button button-secondary" type="button">No, look again</button>
+        </div>
+        <div id="face-login-name-row" class="face-name" hidden>
+          <label for="face-login-name">Your first name (say it, or type it here)</label>
+          <input id="face-login-name" type="text" maxlength="40" autocomplete="given-name" enterkeyhint="done">
+          <div class="face-choices">
+            <button id="face-name-ok" class="button button-primary" type="button">Use this name</button>
+            <button id="face-name-skip" class="button button-secondary" type="button">Skip the name</button>
+          </div>
+        </div>
+        <button id="face-start" class="button button-primary" type="button" hidden>Start face sign-in</button>
+      </section>
+      <details id="auth-other" class="auth-other">
+        <summary>Other ways to sign in (teachers and helpers)</summary>
+        <label for="auth-email">Email</label>
+        <input id="auth-email" name="email" type="email" autocomplete="email" required>
+        <label for="auth-password">Password</label>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+        <button id="auth-submit" class="button button-primary" type="submit">Sign in</button>
+        <button id="passkey-login" class="button button-secondary" type="button">Sign in with a passkey</button>
+        <p id="auth-recovery-hint" class="muted">Forgot your password? Ask your teacher to reset it. They will give you a temporary password that you change after signing in.</p>
+        <p id="auth-voice-hint" class="muted">Tap Space for spoken help. Hold Space and say your email address to fill it in. Your password is never read aloud.</p>
+        <button id="auth-toggle" class="text-button" type="button">Create an account</button>
+      </details>
+    </form>
+  </div>
+  <div id="application" class="app-shell" hidden>
+    <aside class="sidebar" aria-label="Application sidebar">
+      <a class="brand" href="#dashboard">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-copy"><strong>CodeLearn</strong><small>Accessible learning</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button class="nav-button active" data-page="dashboard"><span class="nav-icon" aria-hidden="true">&#9633;</span>Dashboard</button>
+        <button class="nav-button" data-page="courses"><span class="nav-icon" aria-hidden="true">&#9776;</span>My courses</button>
+        <button class="nav-button" data-page="workspace"><span class="nav-icon" aria-hidden="true">&lt;/&gt;</span>Coding workspace</button>
+        <button id="nav-teacher" class="nav-button" data-page="teacher" hidden><span class="nav-icon" aria-hidden="true">&#9998;</span>Teacher</button>
+        <button class="nav-button" data-page="settings"><span class="nav-icon" aria-hidden="true">&#9881;</span>Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="learning-mode"><span class="green-dot" aria-hidden="true"></span><span><strong>Learning mode</strong><small>Screen-reader friendly</small></span></div>
+        <div class="profile-row"><span class="avatar">S</span><span><strong id="profile-role">Student</strong><small>Local learner profile</small></span></div>
+        <button id="sign-out" class="button button-secondary" type="button">Sign out</button>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <p id="breadcrumb" class="breadcrumb"><span>Learning</span><span aria-hidden="true">/</span><strong>Dashboard</strong></p>
+        <div class="topbar-actions"><button id="voice-guide-start" class="button button-secondary voice-guide-start" type="button">Press Space to begin voice guide</button><span class="connection"><span id="connection-dot" class="connection-dot" aria-hidden="true"></span><span id="connection-status">Tutor ready</span></span><button id="stop-speech-top" class="icon-button" type="button" aria-label="Stop speaking" title="Stop speaking"><span aria-hidden="true">&#9632;</span></button></div>
+      </header>
+      <div id="nav-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="live-status" class="voice-caption" role="status" aria-live="polite" aria-atomic="true" hidden><span id="caption-app"></span><span id="caption-learner"></span><small id="caption-debug"></small></div>
+      <div id="error-status" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+      <main id="main-content" class="main-content" tabindex="-1">
+        <section class="page-section" id="page-dashboard" data-view="dashboard">
+          <div class="page-heading dashboard-heading"><div><p class="eyebrow">YOUR LEARNING SPACE</p><h1>Good to see you.</h1><p class="muted">Small steps add up. Pick up where you left off.</p></div><button class="button button-primary" data-go="courses" type="button">Explore courses <span aria-hidden="true">&#8594;</span></button></div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-icon icon-orange" aria-hidden="true">&#10003;</span><div><p class="stat-label">Lessons completed</p><strong id="stat-completed" class="stat-value">0</strong><small>Keep building your streak</small></div></article>
+            <article class="stat-card"><span class="stat-icon icon-green" aria-hidden="true">&#8599;</span><div><p class="stat-label">Overall progress</p><strong id="stat-progress" class="stat-value">0%</strong><small>Across all your courses</small></div></article>
+            <article class="stat-card"><span class="stat-icon icon-yellow" aria-hidden="true">&#9671;</span><div><p class="stat-label">Courses available</p><strong id="stat-courses" class="stat-value">0</strong><small>Made for steady progress</small></div></article>
+          </div>
+          <div class="dashboard-feature-grid">
+            <article class="surface-card next-lesson-card"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2 id="next-lesson-title">Your next lesson</h2><p id="next-lesson-description" class="muted">Choose a course to find your next step.</p></div><button id="next-lesson-button" class="button button-secondary" type="button">Explore courses <span aria-hidden="true">&#8594;</span></button></article>
+            <article class="surface-card overview-card"><div class="card-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Learning overview</h2></div><strong id="overview-percent" class="overview-percent">0%</strong></div><p id="overview-copy" class="muted">Complete a lesson to get started.</p><div class="progress-track" role="progressbar" aria-label="Overall course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="overview-bar" class="progress-fill"></span></div><div class="overview-meta"><span id="overview-done">0 lessons completed</span><span id="overview-total">0 lessons total</span></div></article>
+          </div>
+          <div class="section-heading"><div><p class="eyebrow">KEEP EXPLORING</p><h2>Your courses</h2></div><button class="text-button" data-go="courses" type="button">View all courses <span aria-hidden="true">&#8594;</span></button></div>
+          <div id="dashboard-courses" class="course-grid"></div>
+        </section>
+        <section class="page-section" id="page-courses" data-view="courses" hidden>
+          <div class="page-heading"><div><p class="eyebrow">YOUR LEARNING PATH</p><h1>My courses</h1><p class="muted">Explore a course and make progress at your own pace.</p></div></div>
+          <div id="courses-grid" class="course-grid"></div>
+        </section>
+        <section class="page-section" id="page-course" data-view="course" hidden>
+          <button class="back-link" data-go="courses" type="button"><span aria-hidden="true">&#8592;</span> Back to courses</button>
+          <div class="detail-heading"><div><p id="detail-category" class="eyebrow">COURSE</p><h1 id="detail-title"></h1><p id="detail-description" class="muted"></p></div><span id="detail-progress-pill" class="progress-pill">0% complete</span></div>
+          <section class="surface-card lessons-card" aria-labelledby="lessons-heading"><div class="card-heading"><div><p class="eyebrow">COURSE CONTENT</p><h2 id="lessons-heading">Lessons</h2></div><span id="lesson-count" class="muted"></span></div><div id="lesson-list" class="lesson-list"></div></section>
+        </section>
+        <section class="page-section" id="page-lesson" data-view="lesson" hidden>
+          <button class="back-link" id="lesson-back" type="button"><span aria-hidden="true">&#8592;</span> Back to course</button>
+          <div class="lesson-layout"><article class="surface-card lesson-article"><p id="lesson-meta" class="eyebrow">LESSON</p><h1 id="lesson-title" tabindex="-1"></h1><p id="lesson-summary" class="lesson-summary"></p><div id="lesson-body" class="lesson-body"></div><section class="practice-box" aria-labelledby="practice-title"><p class="eyebrow">YOUR TURN</p><h2 id="practice-title">Practice task</h2><p id="lesson-task"></p></section><div class="lesson-actions"><button id="lesson-open-workspace" class="button button-primary" type="button">Open coding workspace</button><button id="lesson-complete" class="button button-secondary" type="button">Mark lesson complete</button></div></article><aside class="surface-card lesson-tools"><p class="eyebrow">QUICK ACTIONS</p><h2>Lesson tools</h2><button id="read-lesson" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">&#9655;</span><span><strong>Read lesson aloud</strong><small>Listen to this lesson</small></span></button><button id="lesson-ask-tutor" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">AI</span><span><strong>Ask the AI tutor</strong><small>Get help with this lesson</small></span></button></aside></div>
+        </section>
+        <section class="page-section" id="page-workspace" data-view="workspace" hidden>
+          <div class="page-heading workspace-heading"><div><p class="eyebrow">PRACTICE SPACE</p><h1>Coding workspace</h1><p class="muted">Write Python, run your code, and ask for help when you need it.</p></div></div>
+          <div class="workspace-grid"><section class="surface-card editor-card" aria-labelledby="python-heading"><div class="editor-header"><div><p class="eyebrow">CODE EDITOR</p><h2 id="python-heading">Python</h2></div><div class="editor-header-actions"><button id="read-code" class="button button-secondary" type="button">Read code aloud</button><button id="run-code" class="button button-primary" type="button">Run Python</button></div></div><p id="editor-help" class="sr-only">Python code editor. Use Ctrl and Enter to run your code. Press Control Alt H to hear all keyboard shortcuts. Press Control Alt V to talk to the tutor by voice. Press Control M to let Tab move focus out of the editor. Editor supports screen readers.</p><div id="code-editor" class="code-editor" aria-label="Python code editor" aria-describedby="editor-help"></div><div class="output-header"><div><p class="eyebrow">OUTPUT</p><h3>Program output</h3></div><button id="clear-output" class="text-button" type="button">Clear</button></div><pre id="program-output" class="program-output" tabindex="0">Run your code to see output here.</pre></section>
+            <aside class="surface-card tutor-card" aria-labelledby="tutor-heading"><div class="tutor-title"><span class="ai-avatar" aria-hidden="true">AI</span><div><p class="eyebrow">HERE TO HELP</p><h2 id="tutor-heading">AI tutor</h2></div></div><label for="tutor-question">Your question</label><textarea id="tutor-question" rows="4" placeholder="What would you like help with?"></textarea><button id="ask-tutor" class="button button-primary button-full" type="button">Ask AI tutor</button><div class="answer-box" aria-labelledby="answer-heading"><div class="answer-heading"><h3 id="answer-heading">Live tutor transcript</h3><button id="speak-answer" class="text-button" type="button" disabled>Read aloud</button></div><p id="tutor-answer" tabindex="-1">Your tutor's answer will appear here.</p></div><div class="voice-controls"><p class="eyebrow">VOICE CONTROLS</p><button id="voice-command" class="button button-secondary button-full" type="button">Start live tutor</button><button id="stop-speech" class="text-button" type="button">Stop speaking</button></div></aside>
+          </div>
+        </section>
+        <section class="page-section" id="page-teacher" data-view="teacher" hidden>
+          <div class="page-heading"><div><p class="eyebrow">TEACHER</p><h1>Curriculum and students</h1><p class="muted">Add and review chapters and lessons. Students only see lessons that are approved and published.</p></div></div>
+          <div id="teacher-status" class="notice" role="status" aria-live="polite" hidden></div>
+          <div id="teacher-content" class="surface-card"></div>
+        </section>
+        <section class="page-section" id="page-settings" data-view="settings" hidden>
+          <div class="page-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p class="muted">Adjust speech and display preferences.</p></div></div>
+          <div class="settings-layout"><form id="settings-form" class="surface-card settings-card"><p class="eyebrow">PREFERENCES</p><h2>Accessibility settings</h2><label for="speech-rate">Speech rate <span id="speech-rate-value" class="setting-value">0.95</span></label><input id="speech-rate" type="range" min="0.5" max="2" step="0.05" value="0.95"><label for="voice-language">Voice language</label><select id="voice-language"><option value="en-IN">English (India)</option><option value="en-US">English (United States)</option><option value="en-GB">English (United Kingdom)</option><option value="hi-IN">Hindi (experimental)</option><option value="kn-IN">Kannada (experimental)</option></select><label for="gemini-voice">Gemini Live voice</label><select id="gemini-voice"><option value="Kore">Kore</option><option value="Puck">Puck</option></select><label for="speech-voice">Browser voice for read-aloud fallback</label><select id="speech-voice"><option value="">Loading available voices...</option></select><button id="test-voice" class="button button-secondary" type="button">Test browser voice</button><label for="talking-amount">Talking amount</label><select id="talking-amount"><option value="short">Short</option><option value="normal">Normal</option><option value="detailed">Detailed</option></select><label class="check-row"><input id="auto-speak" type="checkbox" checked> <span>Speak tutor answers automatically</span></label><label for="text-size">Text size</label><select id="text-size"><option value="normal">Normal</option><option value="large">Large</option><option value="largest">Largest</option></select><label class="check-row"><input id="high-contrast" type="checkbox"> <span>High contrast</span></label><label class="check-row"><input id="voice-guide-enabled" type="checkbox"> <span>Voice Guide Mode</span></label><label class="check-row"><input id="conversation-mode-enabled" type="checkbox"> <span>Hands-free Gemini Live conversation</span></label><label class="check-row"><input id="push-to-talk" type="checkbox" checked> <span>Push-to-talk: hold Space to speak to the tutor</span></label><label class="check-row"><input id="face-presence" type="checkbox"> <span>Camera: notice when I sit down and greet me (optional; nothing is recorded, saved or sent, and it never identifies you)</span></label><p class="muted" data-face-status role="status" aria-live="polite"></p><button id="add-passkey" class="button button-secondary" type="button">Add a passkey (fingerprint or device PIN) on this device</button><div class="settings-actions"><button class="button button-primary" type="submit">Save settings</button><button id="test-speech" class="button button-secondary" type="button">Test speech</button></div></form><aside class="surface-card guidance-card"><p class="eyebrow">ACCESSIBILITY</p><h2>Screen reader guidance</h2><p class="muted">Use the main navigation to move between pages. The coding workspace uses the Monaco editor with screen-reader support enabled.</p><ul><li>Tap Space to start the tutor or interrupt it. Hold Space to speak, release to send. Press Control and Space to switch the microphone on and off instead of holding.</li><li>You can also ask the tutor by voice: say "open my courses", "open the code editor", "run my code", "read my code", "go to line 3", or "how much have I completed?".</li><li>Code is never added to the editor until you say yes to the tutor's proposal.</li></ul></aside></div>
+        <form id="password-form" class="surface-card" aria-labelledby="password-heading">
+            <h2 id="password-heading">Change password</h2>
+            <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
+            <label>New password (at least 8 characters)<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <p id="password-status" class="muted" role="status" aria-live="polite"></p>
+            <button class="button button-secondary" type="submit">Change password</button>
+          </form>
+        </section>
+      </main>
+      <footer class="app-footer"><span>CodeLearn</span><span id="footer-progress">Learning at your own pace</span></footer>
+    </div>
+  </div>
+  <script>if (window.require) { require.config({ paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs" } }); }</script>
+</body>
+</html>
